@@ -5,7 +5,7 @@ linux-zen-headers
 linux-firmware
 mkinitcpio
 mkinitcpio-archiso
-systemd-boot
+syslinux
 efibootmgr
 grub
 os-prober
