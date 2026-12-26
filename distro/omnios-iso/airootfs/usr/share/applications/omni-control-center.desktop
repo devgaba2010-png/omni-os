@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OmniOS Control Center
+Comment=Install Windows (.exe), Android (.apk), and Linux apps with full user control
+Exec=/usr/local/bin/omni gui
+Terminal=false
+Icon=preferences-system
+Categories=System;Settings;Utility;
+StartupNotify=true
