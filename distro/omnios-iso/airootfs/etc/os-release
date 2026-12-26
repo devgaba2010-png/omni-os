@@ -1,0 +1,10 @@
+NAME="OmniOS"
+PRETTY_NAME="OmniOS (Universal Control Edition)"
+ID=omnios
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;91;140;255"
+HOME_URL="https://github.com/omnios-project/omni-os"
+SUPPORT_URL="https://github.com/omnios-project/omni-os/issues"
+BUG_REPORT_URL="https://github.com/omnios-project/omni-os/issues"
+LOGO=omnios
