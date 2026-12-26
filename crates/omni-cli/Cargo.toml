@@ -1,0 +1,16 @@
+[package]
+name = "omni-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified omni CLI, universal installer, and interactive control shell for OmniOS."
+
+[[bin]]
+name = "omni"
+path = "src/main.rs"
+
+[dependencies]
+omni-core = { path = "../omni-core" }
+omni-runtimes = { path = "../omni-runtimes" }
+omni-control = { path = "../omni-control" }
+omni-gui = { path = "../omni-gui" }
