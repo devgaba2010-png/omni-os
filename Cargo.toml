@@ -1,0 +1,14 @@
+[workspace]
+members = [
+    "crates/omni-core",
+    "crates/omni-runtimes",
+    "crates/omni-control",
+    "crates/omni-gui",
+    "crates/omni-cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
