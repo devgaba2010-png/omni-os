@@ -2,6 +2,7 @@ use std::env;
 use std::fs;
 use std::io;
 use std::path::Path;
+#[cfg(windows)]
 use std::process::Command;
 
 use omni_core::{command_exists, run_or_preview};
