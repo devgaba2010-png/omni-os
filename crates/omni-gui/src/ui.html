@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniOS Control Center</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131823;
+    --panel-2: #1a2130;
+    --border: #252e42;
+    --text: #eef2ff;
+    --muted: #8b97b1;
+    --accent: #5b8cff;
+    --accent-2: #7c5cff;
+    --ok: #34d399;
+    --warn: #f59e0b;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #182036, var(--bg) 50%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 6px 20px rgba(91,140,255,0.3);
+  }
+  h1 { font-size: 20px; font-weight: 700; }
+  .subtitle { color: var(--muted); font-size: 12px; }
+  .pill {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .metric { font-size: 20px; font-weight: 700; }
+  .bar {
+    height: 6px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-color: transparent;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 780px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+  input, select, button {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+  }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.danger {
+    background: rgba(248,113,113,0.14);
+    border: 1px solid rgba(248,113,113,0.35);
+    color: var(--bad);
+    cursor: pointer;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  button.sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.ok { background: rgba(52,211,153,0.15); color: var(--ok); }
+  .badge.bad { background: rgba(248,113,113,0.15); color: var(--bad); }
+  .badge.info { background: rgba(91,140,255,0.15); color: var(--accent); }
+  .toast {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ok);
+    min-height: 18px;
+  }
+  .toast.err { color: var(--bad); }
+  .checkbox-row {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .checkbox-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .doctor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .doctor-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">Ω</div>
+      <div>
+        <h1>OmniOS Control Center</h1>
+        <div class="subtitle">Universal Windows · Android · Linux App Manager — Full User Control</div>
+      </div>
+    </div>
+    <div class="pill" id="host-pill">Loading...</div>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Memory</h2>
+      <div class="metric" id="mem-text">—</div>
+      <div class="bar"><div id="mem-bar"></div></div>
+    </div>
+    <div class="card">
+      <h2>Uptime</h2>
+      <div class="metric" id="uptime-text">—</div>
+    </div>
+    <div class="card">
+      <h2>Telemetry Status</h2>
+      <div class="metric" id="telemetry-text">Checking...</div>
+    </div>
+    <div class="card">
+      <h2>Registered Apps</h2>
+      <div class="metric" id="apps-count">0</div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="apps">App Hub</button>
+    <button class="tab" data-tab="processes">Processes</button>
+    <button class="tab" data-tab="doctor">Runtimes Doctor</button>
+  </div>
+
+  <section class="panel active" id="tab-apps">
+    <div class="card" style="margin-bottom: 16px;">
+      <h2>Install Any App (.exe / .msi / .apk / .AppImage / Flatpak)</h2>
+      <div class="form-row">
+        <input id="inst-target" placeholder="Path or package ID (e.g. C:\Games\game.exe, app.apk, org.gimp.GIMP)">
+        <input id="inst-name" placeholder="Display name (optional)">
+        <select id="inst-profile">
+          <option value="full-access">Full Access</option>
+          <option value="sandboxed">Sandboxed</option>
+          <option value="offline">Offline</option>
+          <option value="no-gpu">No GPU</option>
+        </select>
+        <button class="primary" onclick="installApp()">Install</button>
+      </div>
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="inst-game"> Game Mode (Proton / DXVK / GameMode)</label>
+        <label><input type="checkbox" id="inst-dry"> Dry-run preview only</label>
+      </div>
+      <div class="toast" id="inst-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Installed Apps</h2>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Runtime</th><th>Profile</th><th>Target</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="apps-body">
+          <tr><td colspan="5" style="color:var(--muted)">No apps registered yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-processes">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;">Running Processes</h2>
+        <button class="sm" onclick="loadProcesses()">Refresh</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>PID</th><th>Process Name</th><th>Memory</th><th>Action</th></tr>
+        </thead>
+        <tbody id="proc-body">
+          <tr><td colspan="4" style="color:var(--muted)">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-doctor">
+    <div class="card">
+      <h2>Compatibility Runtimes & Security Tools</h2>
+      <div class="doctor-grid" id="doctor-grid"></div>
+    </div>
+  </section>
+
+<script>
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'processes') loadProcesses();
+    if (btn.dataset.tab === 'doctor') loadDoctor();
+  });
+});
+
+async function loadStatus() {
+  const s = await (await fetch('/api/status')).json();
+  document.getElementById('host-pill').textContent = `${s.hostname} · ${s.os}/${s.arch}`;
+  document.getElementById('mem-text').textContent = s.memory_summary;
+  const pct = s.memory_total_bytes > 0 ? Math.min(100, Math.round((s.memory_used_bytes / s.memory_total_bytes) * 100)) : 0;
+  document.getElementById('mem-bar').style.width = pct + '%';
+  document.getElementById('uptime-text').textContent = s.uptime_summary;
+  document.getElementById('telemetry-text').textContent = s.telemetry.length === 0 ? 'Clean' : `${s.telemetry.length} found`;
+  document.getElementById('telemetry-text').style.color = s.telemetry.length === 0 ? 'var(--ok)' : 'var(--warn)';
+}
+
+async function loadApps() {
+  const apps = await (await fetch('/api/apps')).json();
+  document.getElementById('apps-count').textContent = apps.length || 0;
+  const body = document.getElementById('apps-body');
+  if (!Array.isArray(apps) || apps.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">No apps registered yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = apps.map(a => `
+    <tr>
+      <td><strong>${esc(a.name)}</strong></td>
+      <td><span class="badge info">${esc(a.runtime)}</span></td>
+      <td>${esc(a.profile)}</td>
+      <td style="color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.target)}</td>
+      <td>
+        <button class="sm primary" onclick="launchApp('${esc(a.id)}')">Launch</button>
+        <button class="danger" onclick="removeApp('${esc(a.id)}')">Remove</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function installApp() {
+  const target = document.getElementById('inst-target').value.trim();
+  const name = document.getElementById('inst-name').value.trim();
+  const profile = document.getElementById('inst-profile').value;
+  const game = document.getElementById('inst-game').checked ? '1' : '0';
+  const dry = document.getElementById('inst-dry').checked ? '1' : '0';
+  const msg = document.getElementById('inst-msg');
+  if (!target) { msg.className = 'toast err'; msg.textContent = 'Enter a file path or package ID.'; return; }
+  const q = new URLSearchParams({ target, name, profile, game, dry_run: dry });
+  const res = await (await fetch('/api/install?' + q, { method: 'POST' })).json();
+  if (res.ok) {
+    msg.className = 'toast';
+    msg.textContent = `${res.dry_run ? '[dry-run] ' : ''}Ready: ${res.name} (${res.runtime})`;
+    loadApps();
+  } else {
+    msg.className = 'toast err';
+    msg.textContent = res.error || 'Install failed';
+  }
+}
+
+async function launchApp(id) {
+  const res = await (await fetch('/api/launch?id=' + encodeURIComponent(id), { method: 'POST' })).json();
+  const msg = document.getElementById('inst-msg');
+  if (res.ok) { msg.className = 'toast'; msg.textContent = `Launched '${id}'`; }
+  else { msg.className = 'toast err'; msg.textContent = res.error || 'Launch failed'; }
+}
+
+async function removeApp(id) {
+  await fetch('/api/remove?id=' + encodeURIComponent(id), { method: 'POST' });
+  loadApps();
+}
+
+async function loadProcesses() {
+  const procs = await (await fetch('/api/processes')).json();
+  const body = document.getElementById('proc-body');
+  if (!Array.isArray(procs) || procs.length === 0) {
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">No processes available.</td></tr>';
+    return;
+  }
+  body.innerHTML = procs.map(p => `
+    <tr>
+      <td>${p.pid}</td>
+      <td>${esc(p.name)}</td>
+      <td style="color:var(--muted)">${esc(p.memory)}</td>
+      <td><button class="danger" onclick="killProc(${p.pid})">End</button></td>
+    </tr>
+  `).join('');
+}
+
+async function killProc(pid) {
+  await fetch('/api/kill?pid=' + pid, { method: 'POST' });
+  loadProcesses();
+}
+
+async function loadDoctor() {
+  const d = await (await fetch('/api/doctor')).json();
+  const entries = [
+    ['Wine (Windows apps)', d.wine],
+    ['Proton / umu (Games)', d.proton],
+    ['DXVK hint', d.dxvk_hint],
+    ['GameMode', d.gamemode],
+    ['MangoHud', d.mangohud],
+    ['Waydroid (Android APKs)', d.waydroid],
+    ['ADB', d.adb],
+    ['Flatpak', d.flatpak],
+    ['Firejail sandbox', d.firejail],
+    ['Bubblewrap', d.bwrap],
+    ['UFW Firewall', d.ufw]
+  ];
+  document.getElementById('doctor-grid').innerHTML = entries.map(([label, ok]) => `
+    <div class="doctor-item">
+      <span>${label}</span>
+      <span class="badge ${ok ? 'ok' : 'bad'}">${ok ? 'OK' : 'missing'}</span>
+    </div>
+  `).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+loadStatus();
+loadApps();
+loadDoctor();
+setInterval(loadStatus, 3000);
+</script>
+</body>
+</html>
