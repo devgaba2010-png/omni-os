@@ -1,0 +1,83 @@
+# Base system & kernel (linux-zen includes binder/ashmem options & gaming tuning)
+base
+linux-zen
+linux-zen-headers
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso
+systemd-boot
+efibootmgr
+grub
+os-prober
+intel-ucode
+amd-ucode
+
+# Filesystems & installer tools
+dosfstools
+e2fsprogs
+btrfs-progs
+ntfs-3g
+parted
+gparted
+archinstall
+
+# Networking, audio & Bluetooth
+networkmanager
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+bluez
+bluez-utils
+
+# Modern Wayland Desktop (KDE Plasma 6 — familiar, fast, Waydroid-ready)
+plasma-desktop
+plasma-nm
+plasma-pa
+kscreen
+powerdevil
+sddm
+wayland
+xorg-xwayland
+konsole
+dolphin
+kate
+firefox
+
+# GPU & Vulkan Drivers
+mesa
+lib32-mesa
+vulkan-icd-loader
+lib32-vulkan-icd-loader
+vulkan-radeon
+lib32-vulkan-radeon
+vulkan-intel
+lib32-vulkan-intel
+
+# Windows Apps & PC Gaming (Wine / DXVK / GameMode / MangoHud)
+wine
+wine-mono
+wine-gecko
+winetricks
+gamemode
+lib32-gamemode
+mangohud
+
+# Universal Apps, Sandboxing & Full User Control
+flatpak
+firejail
+bubblewrap
+ufw
+sudo
+git
+curl
+wget
+unzip
+nano
+btop
+fastfetch
+python
+python-pip
+xdg-utils
+desktop-file-utils
