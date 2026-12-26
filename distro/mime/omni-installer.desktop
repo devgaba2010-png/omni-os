@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OmniOS Universal App Installer
+Comment=Install Windows (.exe/.msi), Android (.apk), and Linux (.AppImage) apps with full user control
+Exec=/usr/local/bin/omni install %f
+Terminal=true
+Icon=system-software-install
+Categories=System;Utility;
+MimeType=application/x-ms-dos-executable;application/x-msi;application/vnd.android.package-archive;application/x-iso9660-appimage;application/vnd.appimage;
