@@ -1,0 +1,9 @@
+[package]
+name = "omni-runtimes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified runtimes for Windows (Wine/Proton/DXVK), Android (Waydroid/ADB), and Linux (Flatpak/AppImage/native)."
+
+[dependencies]
+omni-core = { path = "../omni-core" }
