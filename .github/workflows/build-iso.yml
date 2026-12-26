@@ -1,0 +1,54 @@
+name: Build OmniOS Bootable ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build OmniOS Rust binary & bootable ISO inside Arch Linux container
+        uses: addnab/docker-run-action@v3
+        with:
+          image: archlinux:base-devel
+          options: --privileged -v ${{ github.workspace }}:/workspace
+          run: |
+            set -euo pipefail
+            pacman -Syu --noconfirm archiso rustup git squashfs-tools libisoburn dosfstools mtools
+            rustup default stable
+
+            cd /workspace
+            cargo build --release
+
+            # Copy official releng boot config & merge OmniOS profile
+            rm -rf /tmp/omnios-profile /tmp/omnios-work /workspace/out
+            cp -r /usr/share/archiso/configs/releng /tmp/omnios-profile
+            cp -f distro/omnios-iso/profiledef.sh /tmp/omnios-profile/profiledef.sh
+            cp -f distro/omnios-iso/packages.x86_64 /tmp/omnios-profile/packages.x86_64
+            cp -f distro/omnios-iso/pacman.conf /tmp/omnios-profile/pacman.conf
+            cp -rf distro/omnios-iso/airootfs/* /tmp/omnios-profile/airootfs/
+
+            # Bake compiled `omni` binary and MIME handler into the OS image
+            install -Dm755 target/release/omni /tmp/omnios-profile/airootfs/usr/local/bin/omni
+            install -Dm644 distro/mime/omni-installer.desktop /tmp/omnios-profile/airootfs/usr/share/applications/omni-installer.desktop
+
+            # Build the bootable ISO (BIOS + UEFI)
+            mkdir -p /workspace/out
+            mkarchiso -v -w /tmp/omnios-work -o /workspace/out /tmp/omnios-profile
+            ls -lh /workspace/out
+
+      - name: Upload OmniOS ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OmniOS-x86_64-ISO
+          path: out/*.iso
+          if-no-files-found: error
